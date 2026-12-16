@@ -89,7 +89,19 @@ class Contour:
                           min_range: float = 24.0, **shape) -> list["Contour"]:
         """From exact notes (e.g. transcribe.piano_notes): every strike and pitch is
         kept as is (no merging of short notes, no spike removal)."""
-        tracks = PitchTrack.voices_from_notes(notes, voices, duration=duration)
+        return cls.from_note_groups([(notes, voices)], duration, min_range, **shape)
+
+    @classmethod
+    def from_note_groups(cls, groups, duration: float | None = None, min_range: float = 24.0,
+                         **shape) -> list["Contour"]:
+        """Several exact-note lists, each dealt to its own voices, e.g. Demucs
+        stems: [(upper notes, 2), (bass notes, 1)]. Voices in the order given
+        (put the highest part first), all on one shared scale."""
+        if duration is None:
+            ends = [np.asarray(n).reshape(-1, 4)[:, 1].max() for n, _ in groups if len(n)]
+            duration = max(ends) if ends else 0.0
+        tracks = [t for notes, v in groups
+                  for t in PitchTrack.voices_from_notes(notes, v, duration=duration)]
         shape = {"min_note": 0.0, "despike": False, "min_phrase": 0.0, **shape}
         return cls.shared(tracks, min_range, spread=(0, 100), **shape)
 

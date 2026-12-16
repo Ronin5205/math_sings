@@ -55,5 +55,20 @@ curl -L -o models/piano_note_F1_0.9677.pth "https://zenodo.org/record/4034264/fi
 .venv\Scripts\manimgl shorts/rush_e.py RushE -w                       # final, renders/RushE.mp4
 ```
 
+## Note trackers
+
+| `tracker` | Use for |
+|---|---|
+| `spectral` (default) | any music, built-in, approximate |
+| `spectral_slow` | slow sustained music, built-in |
+| `piano` | solo piano: exact notes (ByteDance model) |
+| `basic_pitch` | any instrument: notes (Spotify Basic Pitch) |
+| `demucs` | busy mixes: split stems, then Basic Pitch per stem |
+| `crepe` | one precise lead line (use `voices: 1`) |
+
+For the model trackers: install torch (CPU index, above), then
+`pip install -e .[models]` and `pip install --no-deps basic-pitch`. Details and
+trade-offs: the model gallery in `.claude/skills/math-sings/SKILL.md`.
+
 The full workflow, tuning table and internals are in
 `.claude/skills/math-sings/SKILL.md`.

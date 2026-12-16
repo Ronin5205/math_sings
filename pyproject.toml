@@ -12,9 +12,12 @@ requires-python = ">=3.10"
 dependencies = ["manimgl"]
 
 [project.optional-dependencies]
-# tracker = "piano": exact notes from a trained piano transcription model.
-# Install torch first (CPU build: --index-url https://download.pytorch.org/whl/cpu).
+# Trained-model trackers (model gallery in the skill). Install torch first
+# (CPU build: --index-url https://download.pytorch.org/whl/cpu), then this,
+# then `pip install --no-deps basic-pitch` (its numpy pin can't build on 3.12).
 piano = ["torch", "piano_transcription_inference", "audioread"]
+models = ["torch", "piano_transcription_inference", "audioread", "demucs", "torchcrepe",
+          "onnxruntime", "pretty_midi", "mir_eval", "resampy", "scipy", "soundfile"]
 
 [tool.setuptools]
 packages = ["mathsings"]

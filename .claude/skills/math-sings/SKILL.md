@@ -91,6 +91,34 @@ song transcribes it on CPU (~1 min per 2 min of audio) and caches the notes in
    60 fps, audio muxed in; about 1 min of render per minute of song). Never
    pass `--hd`/`--uhd`/`-l`/`-m`: those switch to landscape.
 
+## Model gallery (choosing a `tracker`)
+
+All six are installed and set with `tracker:` in `mathsings.yml`. Pick by what
+the music is; when unsure, render variants and let the user choose (as
+`shorts/interstellar.py` does: one subclass per tracker, each with a one-line
+`shorts:` entry that inherits the rest).
+
+| `tracker` | Model | Best for | Gives | Trade-offs |
+|---|---|---|---|---|
+| `spectral` (default) | built-in harmonic analysis | anything, quick | up to 4 voices, approximate | blurs notes under ~80 ms, misses notes in dense chords, occasional wrong jumps |
+| `spectral_slow` | built-in, 8192-sample window | slow, sustained music | finer pitch on held chords | still approximate; slower to react to fast notes |
+| `piano` | ByteDance piano transcription | **solo piano only** (Rush E) | exact notes, onsets ~10 ms | wrong for other instruments; 170 MB checkpoint in models/ |
+| `basic_pitch` | Spotify Basic Pitch (ONNX) | any instrument: organ, strings, synth, voice | exact-note list, like `piano` | less exact than `piano` on piano; dense orchestral textures add or miss notes |
+| `demucs` | Demucs htdemucs stems + Basic Pitch per stem | busy mixes with a clear bass part | top voices from other+vocals, bottom voice from the bass stem | slowest: a few CPU minutes per song (cached); ~80 MB model in the torch cache |
+| `crepe` | CREPE (torchcrepe, full) | one lead: vocals, solo violin, lead synth | one very precise line (use `voices: 1`) | single line only (most prominent pitch); `pitch_options: {periodicity: 0.5}` sets how sure it must be |
+
+Every model's result is cached in `renders/_cache`, so only the first render
+of a clip pays for it.
+
+Install notes (all CPU):
+- torch: `pip install --index-url https://download.pytorch.org/whl/cpu torch`
+- `pip install -e .[models]` (piano model package, demucs, torchcrepe,
+  onnxruntime, pretty_midi, mir_eval, resampy) and then
+  `pip install --no-deps basic-pitch` (its pinned old numpy can't build on
+  Python 3.12; the ONNX model needs only the packages above).
+- The piano checkpoint is a separate download (see Setup). Demucs fetches its
+  weights on first use. CREPE and Basic Pitch weights ship inside their packages.
+
 ## Tuning (mathsings.yml)
 
 Every setting lives in `mathsings.yml`, documented inline: `defaults:` for all
@@ -102,7 +130,7 @@ size, fps and folders stay in `custom_config.yml` (ManimGL's own).
 | Want | Set |
 |---|---|
 | More or fewer lines at once | `voices` (default 3, up to 4 colors in the palette; 1 = top note only) |
-| Exact notes (solo piano) | `tracker: piano` (default spectral: any music, approximate) |
+| Exact notes (solo piano) | `tracker: piano` (default spectral: any music, approximate); see the model gallery |
 | Fast passages too cramped | lower `seconds_visible` (Rush E: 1.5), lower `glide` / `corner` |
 | Fewer, surer lines (no faint ghost notes) | raise `pitch_options["ratio"]` (default 0.3: strength vs the frame's strongest note) |
 | Pitch range searched | `pitch_options` `fmin` / `fmax` (default 65 / 2100 Hz) |
@@ -131,7 +159,9 @@ Renders silent, as one line.
 
 ## How it works (for changes)
 
-- `mathsings/transcribe.py`: `piano_notes` runs the ByteDance piano model
+- `mathsings/transcribe.py`: `piano_notes`, `basic_pitch_notes`, `demucs_stems`
+  / `demucs_notes`, `crepe_pitch`, all cached in `renders/_cache`.
+  `piano_notes` runs the ByteDance piano model
   (16 kHz, CPU) and returns `[onset, offset, midi, velocity]` rows, cached
   per file/clip. Measured on Rush E: notes sit on the spectrogram's pitch
   lines, and onsets agree with audio attacks within one 60 fps frame.

@@ -43,9 +43,9 @@ class FrequencyShort(Scene):
     start: float = 0.0              # part of the song to use, in seconds
     end: float | None = None
     voices: int = 3                 # lines at once; 1 = just the top note, view follows it
-    tracker: str = "spectral"       # "piano": exact notes from a trained piano transcription
-                                    # model (solo piano); "spectral": any music, approximate
-    pitch_options: dict = {}        # passed to the spectral tracker (fmin, fmax, ratio, ...)
+    tracker: str = "spectral"       # how notes are found; see the model gallery in the skill:
+                                    # spectral, spectral_slow, piano, basic_pitch, demucs, crepe
+    pitch_options: dict = {}        # spectral(_slow): fmin, fmax, ratio, window...; crepe: fmin, fmax, periodicity
 
     # Shape of the lines
     glide: float = 0.07             # seconds of straight ramp between notes
@@ -159,12 +159,33 @@ class FrequencyShort(Scene):
         if not self.audio:
             raise ValueError("Set `audio` (a file in ./audio) or `notes` on the scene.")
         path = str(self.audio_path())
-        if self.tracker == "piano":
-            from mathsings.transcribe import piano_notes
-            notes = piano_notes(path, self.start, self.end)
+        exact_range = self.min_range or (12 if self.voices == 1 else 24)
+        t = self.tracker
+        if t in ("piano", "basic_pitch"):
+            from mathsings import transcribe
+            find = transcribe.piano_notes if t == "piano" else transcribe.basic_pitch_notes
+            notes = find(path, self.start, self.end)
             return Contour.voices_from_notes(notes, self.voices, duration=self.clip_seconds(),
-                                             min_range=self.min_range or (12 if self.voices == 1 else 24),
-                                             **shape)
+                                             min_range=exact_range, **shape)
+        if t == "demucs":
+            from mathsings.transcribe import demucs_notes
+            bass, upper = demucs_notes(path, self.start, self.end)
+            groups = [(upper, max(self.voices - 1, 1))] + ([(bass, 1)] if self.voices > 1 else [])
+            return Contour.from_note_groups(groups, duration=self.clip_seconds(),
+                                            min_range=exact_range, **shape)
+        if t == "crepe":
+            from mathsings.pitch import PitchTrack
+            from mathsings.transcribe import crepe_pitch
+            opts = {"fmin": 50.0, "fmax": 2000.0, "periodicity": 0.5, **self.pitch_options}
+            rows = crepe_pitch(path, self.start, self.end, opts["fmin"], opts["fmax"])
+            voiced = rows[:, 1] >= opts["periodicity"]
+            track = PitchTrack(np.where(voiced, rows[:, 0], np.nan), 100.0,
+                               level=np.where(voiced, rows[:, 1], 0.0))
+            return [Contour(track, min_range=self.min_range or 12, **shape)]
+        if t == "spectral_slow":
+            opts = {"window": 8192, "min_note": 0.15, "ratio": 0.35, **self.pitch_options}
+            return Contour.voices_from_audio(path, self.start, self.end, max(self.voices, 1), opts,
+                                             min_range=self.min_range or 24, **shape)
         if self.voices == 1:
             return [Contour.from_audio(path, self.start, self.end, self.pitch_options,
                                        min_range=self.min_range or 12, **shape)]

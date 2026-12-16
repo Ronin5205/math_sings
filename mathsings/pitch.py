@@ -125,7 +125,7 @@ class PitchTrack:
                           voices: int = 3, rate: float = 60.0, fmin: float = 65.0,
                           fmax: float = 2100.0, silence: float = 0.06, ratio: float = 0.3,
                           min_note: float = 0.06, onset_sensitivity: float = 3.0,
-                          ) -> list["PitchTrack"]:
+                          window: int | None = None) -> list["PitchTrack"]:
         """Several notes at once, as up to `voices` tracks, highest voice first.
 
         Every frame, notes are found one at a time: the pitch whose harmonics add up
@@ -138,10 +138,12 @@ class PitchTrack:
                  get a voice; raise it for fewer, surer lines
         silence: frames quieter than this fraction of the loud level have no notes
         min_note: a voice's runs shorter than this (s) are dropped as blips
+        window:  analysis window in samples (default 4096 at 32 kHz+); larger
+                 (8192) resolves close pitches in slow, sustained music better
         Each track's `level` is that voice's strength (1 = loud), 0 where it's silent.
         """
         x, sr = load_mono(path, start, end)
-        spec = _Spectra(x, sr, rate, fmin, fmax)
+        spec = _Spectra(x, sr, rate, fmin, fmax, window)
         n = spec.n_frames
         m_lo, m_hi = int(round(_midi(fmin))), int(round(_midi(fmax)))
         harm = np.arange(1, 9)
@@ -252,9 +254,10 @@ class _Spectra:
     chunks as (frame indices, |FFT| rows). Also collects per-frame loudness (RMS)
     and spectral flux (new energy appearing: where notes are struck)."""
 
-    def __init__(self, x: np.ndarray, sr: int, rate: float, fmin: float, fmax: float):
+    def __init__(self, x: np.ndarray, sr: int, rate: float, fmin: float, fmax: float,
+                 n_win: int | None = None):
         self.x, self.sr, self.hop = x, sr, sr / rate
-        self.n_win = 4096 if sr >= 32000 else 2048
+        self.n_win = n_win or (4096 if sr >= 32000 else 2048)
         self.n_fft = 4 * self.n_win
         self.freqs = np.fft.rfftfreq(self.n_fft, 1 / sr)
         self.df = self.freqs[1]

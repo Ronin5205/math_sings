@@ -11,9 +11,15 @@ defaults:
   # --- What to draw -----------------------------------------------------------
   voices: 3               # lines at once (one ball + color each); 1 = top note only,
                           #   and the view follows its ball at the dead center
-  tracker: spectral       # piano = exact notes from the piano transcription model
-                          #   (solo piano only); spectral = any music, approximate
-  pitch_options: {}       # spectral tracker only, e.g. {fmin: 65, fmax: 2100, ratio: 0.3}
+  tracker: spectral       # how notes are found (model gallery in .claude/skills/math-sings/SKILL.md):
+                          #   spectral      built-in, any music, approximate
+                          #   spectral_slow built-in, tuned for slow sustained music
+                          #   piano         exact notes, solo piano only (ByteDance model)
+                          #   basic_pitch   notes from any instrument (Spotify Basic Pitch)
+                          #   demucs        split stems first, then Basic Pitch per stem
+                          #   crepe         one precise line, the most prominent pitch
+  pitch_options: {}       # spectral(_slow): e.g. {fmin: 65, fmax: 2100, ratio: 0.3, window: 8192}
+                          #   crepe: {fmin: 50, fmax: 2000, periodicity: 0.5}
 
   # --- Shape of the lines -----------------------------------------------------
   glide: 0.07             # seconds of straight ramp from one note to the next
@@ -59,6 +65,19 @@ shorts:
     corner: 0.006
 
   Interstellar:
-    audio: interstellar.mp3
-    start: 0.0
-    end: 45.0
+    audio: "Hans_Zimmer_-_Interstellar_Main_Theme_OST_INTERSTELLER_(mp3.pm).mp3"
+    start: 2.0            # first organ note at 2.2 s
+    end: 144.0            # one pass of the theme: the build to the climax, before the drop at ~144 s
+    tracker: spectral     # organ + orchestra, not solo piano
+    voices: 3
+
+  # Interstellar once per tracker, to compare (each inherits Interstellar's settings)
+  InterstellarSpectralSlow:
+    tracker: spectral_slow
+  InterstellarBasicPitch:
+    tracker: basic_pitch
+  InterstellarDemucs:
+    tracker: demucs
+  InterstellarCrepe:
+    tracker: crepe        # one line only: the most prominent pitch
+    voices: 1
