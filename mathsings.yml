@@ -40,6 +40,8 @@ defaults:
   sparkle_glow: 0.0       # 0 = crisp points; e.g. 1.5 = soft glowing sparks
   pen_size: 1.0           # ball size (1 = about twice the line width)
   seed: 7                 # change for a different sparkle pattern
+  fade_in: 0              # seconds at the start over which picture and sound fade up from black
+  fade_out: 0             # seconds at the end over which picture and sound fade to black
 
   # One entry per voice, top voice first: line colors from just drawn to old,
   # and the ball color.
@@ -64,6 +66,10 @@ shorts:
     glide: 0.02           # snappy, near-vertical moves between notes
     corner: 0.006
 
+  RushEFinale:            # inherits RushE; 59 s, for Shorts
+    start: 91.9           # just before the 5-note chord at 92.15 s: the accelerando into the finale
+    end: 150.9            # after the final chord (147.1 s) rings out
+
   Interstellar:
     audio: "Hans_Zimmer_-_Interstellar_Main_Theme_OST_INTERSTELLER_(mp3.pm).mp3"
     start: 2.0            # first organ note at 2.2 s
@@ -81,3 +87,79 @@ shorts:
   InterstellarCrepe:
     tracker: crepe        # one line only: the most prominent pitch
     voices: 1
+
+  Idea10:
+    audio: "Gibran_Alcocer_-_Idea_10_Piano_Cover_(mp3.pm).mp3"
+    start: 59.6           # the loud middle section: first note 59.93 s, after a 1.1 s breath
+    end: 118.4            # ...to the same breath before the next section (last chord 116.95 s)
+    tracker: piano
+    voices: 3             # melody, 16th-note arpeggio, bass
+    seconds_visible: 2.2  # ~10 notes/s: a little faster scroll than the default
+    glide: 0.04
+    corner: 0.012
+
+  NuvoleBianche:
+    audio: "Ludovico_Einaudi_-_Nuvole_bianche_(mp3.pm).mp3"
+    start: 253.4          # the melody phrase entering at 253.57 s, the build to the final climax
+    end: 311.9            # the last climax chord (310.07 s) rings out
+    tracker: piano
+    voices: 3             # melody, inner part, bass
+    seconds_visible: 2.5
+    glide: 0.05
+    corner: 0.015
+    palette:              # "white clouds": sky, lavender, sunset rose
+      - line: ["#1864AB", "#4DABF7", "#D0EBFF", "#FFFFFF"]
+        pen: "#A5D8FF"
+      - line: ["#5F3DC4", "#9775FA", "#E5DBFF", "#E5DBFF"]
+        pen: "#D0BFFF"
+      - line: ["#A61E4D", "#F06595", "#FFDEEB", "#FFDEEB"]
+        pen: "#FFA8C5"
+
+  Experience:
+    audio: "Ludovico_Einaudi_-_Experience_-_Ludovico_Einaudi_-_Experience_(mp3.pm).mp3"
+    start: 191.3          # the D chord at 191.47 s: ~18 s of calm, sparse piano (no bass) before
+                          #   the build at 210 s and the climax from 220 s
+    end: 250.3            # 59 s, mid-climax...
+    fade_in: 2.5          # picture and sound fade up from black
+    fade_out: 8.0         # ...and fade out slowly over the last 8 s
+    tracker: basic_pitch  # piano + strings: the piano model reads held string chords as flat clumps
+    voices: 4             # strings melody, piano figure, inner part, bass (up to 15 notes at once)
+    seconds_visible: 2.0  # 12-14 notes/s
+    glide: 0.035
+    corner: 0.01
+
+  RiverFlowsInYou:
+    audio: "Yiruma_-_River_Flows_In_You_Skullee_Remix_(mp3.pm).mp3"
+    start: 29.55          # the A4-B4-C#5 pickup at 29.66 s: piano verse, build (35 s), drop (45-68 s), piano again
+    end: 89.0             # before the pickup into the second drop
+    tracker: demucs       # remix: piano, synths, drums, sub-bass; bass voice from the bass stem
+    voices: 3
+    seconds_visible: 2.5
+    glide: 0.045
+    corner: 0.012
+    palette:              # water: aqua, ocean blue, deep violet
+      - line: ["#0B7285", "#15AABF", "#99E9F2", "#E3FAFC"]
+        pen: "#66D9E8"
+      - line: ["#1864AB", "#339AF0", "#A5D8FF", "#A5D8FF"]
+        pen: "#74C0FC"
+      - line: ["#5F3DC4", "#7950F2", "#D0BFFF", "#D0BFFF"]
+        pen: "#B197FC"
+
+  RiverFlowsInYouPiano:   # solo piano (Stanislav Fedyuk, NeoPianoProject); the stems show no drums or bass
+    audio: "Stanislav_Fedyuk_NeoPianoProject_-_River_Flows_In_You_Yiruma_(mp3.pm).mp3"
+    start: 57.4           # the breath after the first peak (last note 57.20 s)...
+    fade_in: 2.0          # ...fades up so the A4-C#5 pickup (59.63 s) arrives at full brightness
+    end: 108.3            # the second peak's cadence (E4 at 105.62 s) rings until the next section (108.35 s)
+    fade_out: 2.5         # fades only that ringing tail
+    tracker: piano
+    voices: 3             # melody, inner part, bass
+    seconds_visible: 2.5  # up to ~10 notes/s at the peaks
+    glide: 0.045
+    corner: 0.012
+    palette:              # river: aqua, violet, rose
+      - line: ["#0B7285", "#15AABF", "#99E9F2", "#E3FAFC"]
+        pen: "#66D9E8"
+      - line: ["#5F3DC4", "#7950F2", "#D0BFFF", "#D0BFFF"]
+        pen: "#B197FC"
+      - line: ["#A61E4D", "#F06595", "#FFDEEB", "#FFDEEB"]
+        pen: "#FFA8C5"

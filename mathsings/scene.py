@@ -19,7 +19,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
-from manimlib import Scene, Mobject, FRAME_WIDTH
+from manimlib import Scene, Mobject, FullScreenRectangle, FRAME_WIDTH
 from manimlib.utils.sounds import get_full_sound_file_path
 
 from mathsings.chalk import ChalkLine, Gradient, Pen, Sparkles
@@ -67,6 +67,8 @@ class FrequencyShort(Scene):
     sparkle_glow: float = 0.0       # 0 = crisp points; e.g. 1.5 = soft glowing sparks
     pen_size: float = 1.0           # pen ball size (1 = a bit wider than the line)
     seed: int = 7
+    fade_in: float = 0.0            # seconds at the start over which picture and sound fade up from black
+    fade_out: float = 0.0           # seconds at the end over which picture and sound fade to black
 
     def setup(self):
         apply_config(self, FrequencyShort)
@@ -104,9 +106,23 @@ class FrequencyShort(Scene):
             ))
         lead = contours[0]
         state = {"view": None}
+        total = max(c.duration for c in contours)
+        curtain = FullScreenRectangle(fill_color="#000000", stroke_width=0,
+                                      fill_opacity=1.0 if self.fade_in > 0 else 0.0)
+
+        def ramp(u):     # 0 -> 1, eased at both ends
+            u = float(np.clip(u, 0, 1))
+            return u * u * (3 - 2 * u)
 
         def frame(_, dt):
             t = self.get_time()
+            # Black curtain: lifts over the first `fade_in` s, falls over the last `fade_out` s.
+            dark = 0.0
+            if self.fade_in > 0:
+                dark = max(dark, 1 - ramp(t / self.fade_in))
+            if self.fade_out > 0:
+                dark = max(dark, ramp((t - (total - self.fade_out)) / self.fade_out))
+            curtain.set_fill(opacity=dark)
             # One voice: the view follows its pen, which stays at the dead center.
             view = half_h * float(np.nan_to_num(lead.pen(t))) if single else 0.0
             shift = 0.0 if state["view"] is None else state["view"] - view
@@ -140,10 +156,10 @@ class FrequencyShort(Scene):
 
         driver = Mobject()
         driver.add_updater(frame)
-        self.add(driver, *(p["line"] for p in parts), sparks, *(p["pen"] for p in parts))
+        self.add(driver, *(p["line"] for p in parts), sparks, *(p["pen"] for p in parts), curtain)
         if self.audio:
             self.add_sound(str(self.clipped_audio()))
-        self.wait(max(c.duration for c in contours))
+        self.wait(total)
 
     def load_contours(self) -> list[Contour]:
         shape = dict(glide=self.glide, corner=self.corner, quiet=self.quiet, bridge=self.bridge)
@@ -202,18 +218,25 @@ class FrequencyShort(Scene):
         return Path(get_full_sound_file_path(self.audio))
 
     def clipped_audio(self) -> Path:
-        """The [start, end] slice of the soundtrack, so the sound lines up with t = 0."""
+        """The [start, end] slice of the soundtrack, so the sound lines up with t = 0,
+        faded in over its first `fade_in` and out over its last `fade_out` seconds."""
         src = self.audio_path()
-        if self.start == 0 and self.end is None:
+        if self.start == 0 and self.end is None and self.fade_in <= 0 and self.fade_out <= 0:
             return src
         from pydub import AudioSegment
 
-        out = Path("renders", "_clips", f"{src.stem}_{self.start:g}_{self.end}.wav")
+        fade = (f"_in{self.fade_in:g}" if self.fade_in > 0 else "") + \
+               (f"_fade{self.fade_out:g}" if self.fade_out > 0 else "")
+        out = Path("renders", "_clips", f"{src.stem}_{self.start:g}_{self.end}{fade}.wav")
         if not out.exists():
             out.parent.mkdir(parents=True, exist_ok=True)
             seg = AudioSegment.from_file(src)
-            seg[int(self.start * 1000): None if self.end is None else int(self.end * 1000)] \
-                .export(out, format="wav")
+            seg = seg[int(self.start * 1000): None if self.end is None else int(self.end * 1000)]
+            if self.fade_in > 0:
+                seg = seg.fade_in(int(self.fade_in * 1000))
+            if self.fade_out > 0:
+                seg = seg.fade_out(int(self.fade_out * 1000))
+            seg.export(out, format="wav")
         return out
 
 

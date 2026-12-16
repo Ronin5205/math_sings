@@ -145,6 +145,8 @@ size, fps and folders stay in `custom_config.yml` (ManimGL's own).
 | Glow | `bloom` (default 1, 0 = off) |
 | Sparkles | `sparkle` (default 1, 0 = off, 2 = double), `burst` (per strike, default 6), `sparkle_size` (default 1), `sparkle_glow` (default 0 = crisp points), `seed` for a different pattern |
 | Ball size | `pen_size` (default 1) |
+| Start a clip mid-song softly | `fade_in` (s over which picture and sound fade up from black; default 0; ~2.5 s) |
+| End a clip mid-song softly | `fade_out` (s over which picture and sound fade to black; default 0). Give it time: about 8 s, never a quick 3-4 s cut |
 | Single line: melody vs bass | with `voices: 1`, `pitch_options: {fmin: 247, fmax: 2000}` keeps it on the right hand |
 
 ## Hand-written melody (no audio)

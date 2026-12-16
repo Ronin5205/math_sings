@@ -15,7 +15,7 @@ renders/
 # Soundtracks are supplied by you and usually copyrighted: never committed
 audio/*
 !audio/.gitkeep
-
+shorts/*
 # Piano transcription checkpoint (~170 MB): download it, see README
 models/*
 !models/.gitkeep

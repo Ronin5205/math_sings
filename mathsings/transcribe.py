@@ -23,14 +23,16 @@ CHECKPOINT = Path("models", "piano_note_F1_0.9677.pth")
 CACHE = Path("renders", "_cache")
 
 
-def _key(path: str, start: float, end: float | None, what: str) -> Path:
+def _key(path: str, start: float, end: float | None, what: str, ext: str) -> Path:
+    """Cache file for one result. The extension is appended, not set with
+    with_suffix: a truncated name such as "..._(mp3.p" holds a dot of its own."""
     src = Path(path)
     h = hashlib.sha1(f"{src.resolve()}|{src.stat().st_mtime}|{start}|{end}".encode()).hexdigest()[:12]
-    return CACHE / f"{src.stem[:40]}_{h}_{what}"
+    return CACHE / f"{src.stem[:40]}_{h}_{what}{ext}"
 
 
 def _cached(path, start, end, what, compute):
-    out = _key(path, start, end, what).with_suffix(".npy")
+    out = _key(path, start, end, what, ".npy")
     if out.exists():
         return np.load(out)
     result = np.asarray(compute())
@@ -44,7 +46,7 @@ def _clip_wav(path: str, start: float, end: float | None, what: str = "clip",
     """The clip (or given samples) as a wav file in the cache, for models that read files."""
     import soundfile as sf
 
-    out = _key(path, start, end, what).with_suffix(".wav")
+    out = _key(path, start, end, what, ".wav")
     if not out.exists():
         if x is None:
             x, sr = load_mono(path, start, end)
@@ -97,7 +99,7 @@ def basic_pitch_notes(path: str, start: float = 0.0, end: float | None = None,
 def demucs_stems(path: str, start: float = 0.0, end: float | None = None) -> dict[str, Path]:
     """Split the clip with Demucs (htdemucs, Rouard et al. 2023) into
     drums / bass / other / vocals wav files (cached)."""
-    stems = {name: _key(path, start, end, f"stem_{name}").with_suffix(".wav")
+    stems = {name: _key(path, start, end, f"stem_{name}", ".wav")
              for name in ("drums", "bass", "other", "vocals")}
     if all(p.exists() for p in stems.values()):
         return stems
@@ -132,7 +134,7 @@ def demucs_notes(path: str, start: float = 0.0, end: float | None = None):
 
     stems = demucs_stems(path, start, end)
     bass = basic_pitch_notes(path, start, end, wav=stems["bass"], what="dm_bass")
-    upper_wav = _key(path, start, end, "stem_upper").with_suffix(".wav")
+    upper_wav = _key(path, start, end, "stem_upper", ".wav")
     if not upper_wav.exists():
         other, sr = sf.read(stems["other"])
         vocals, _ = sf.read(stems["vocals"])
