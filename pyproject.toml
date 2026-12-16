@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mathsings"
+version = "0.1.0"
+description = "Kit for Math Sings shorts: music drawn as glowing chalk graphs on black, in ManimGL"
+requires-python = ">=3.10"
+# manimgl is installed from the local clone in ./manim (pip install -e ./manim);
+# its matplotlib, numpy and pydub dependencies cover the kit.
+dependencies = ["manimgl"]
+
+[project.optional-dependencies]
+# tracker = "piano": exact notes from a trained piano transcription model.
+# Install torch first (CPU build: --index-url https://download.pytorch.org/whl/cpu).
+piano = ["torch", "piano_transcription_inference", "audioread"]
+
+[tool.setuptools]
+packages = ["mathsings"]

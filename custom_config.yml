@@ -1,0 +1,20 @@
+# Math Sings house config. ManimGL reads this from the directory you run
+# `manimgl` in, so always render from the project root.
+#
+# Vertical 9:16 short. With frame_height 8 the frame is 4.5 units wide,
+# 8 tall, centered on the origin (x in [-2.25, 2.25], y in [-4, 4]).
+camera:
+  resolution: (1080, 1920)
+  background_color: "#000000"
+  fps: 60
+vmobject:
+  default_stroke_color: "#FFFFFF"
+  default_fill_color: "#FFFFFF"
+file_writer:
+  # Shorts platforms re-encode anyway; keep quality high going in.
+  video_codec: "libx264"
+  pixel_format: "yuv420p"
+directories:
+  subdirs:
+    output: "renders"
+    sounds: "audio"
