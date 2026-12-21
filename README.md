@@ -55,6 +55,62 @@ curl -L -o models/piano_note_F1_0.9677.pth "https://zenodo.org/record/4034264/fi
 .venv\Scripts\manimgl shorts/rush_e.py RushE -w                       # final, renders/RushE.mp4
 ```
 
+## Bounce
+
+A 22.83-second Short with a color-cycling ball, a six-dot trail and a
+flexible rim. Gravity acts between contacts. Each hit reflects the ball,
+adds speed and sends two ripples along the ring. At each hit, 11 bars follow
+the bass, melody and drums for 0.68 seconds. Each bar is 16 pixels wide.
+The renderer uses the full-track Demucs stems
+from the project cache when available and frequency bands otherwise.
+The first strike lands at 1.383 seconds, on the music drop.
+
+```
+.venv\Scripts\python mathsings/bounce.py --preview
+.venv\Scripts\python mathsings/bounce.py
+.venv\Scripts\python mathsings/bounce.py --multiply
+```
+
+The second command writes `renders/Bounce.mp4` at the house resolution and
+frame rate. The last command renders the earlier multiplying version to
+`renders/Bounce_multiply.mp4`. This renderer uses PyAV 19.1, Pillow, NumPy,
+SciPy, SoundFile and PyYAML.
+
+Under `shorts.Bounce` in `mathsings.yml`, adjust `boost` to change the speed
+gained on each rebound. The boost tapers off near `speed_limit`. Set
+`impact_level` to 0 to remove the knock. Use `voice_level` to set the volume
+of the layered musical attack behind it. For the multiplying version,
+`final_count` controls how many balls appear by the last frame.
+
+Leave at least 22.84 seconds of audio after `start`. Lower `cutoff_hz` for a
+more muffled sound. Set `covered_gain` for its level and `clear_seconds` for
+the time from contact to full cover. Each burst lasts 0.60 seconds,
+including a 140 ms fade back. The fast hits overlap to keep the music
+clear through the finish. The multiplying version uses one second.
+
+### Jingle Bells
+
+The two 1080 × 1920, 60 fps versions use the audio from the local lyrics
+MP4. Both start at 67.884 seconds, two beats before the final chorus.
+The track stays at 104 BPM. Each contact lands on the nearest video frame
+to the chosen beat or half-beat. The 0.68-second bursts overlap as the
+contacts get closer.
+
+```
+.venv\Scripts\python mathsings/jingle.py
+.venv\Scripts\python mathsings/jingle.py --multiply
+```
+
+- `renders/JingleBells_Speeding.mp4` uses reflected arcs with the launch
+  speed calculated for the next scheduled contact. It moves from every
+  second beat to every beat, then to half-beats.
+- `renders/JingleBells_Duplicating.mp4` uses a slowing simulation clock and
+  schedules 36 splits. Each pair of outgoing arcs is chosen to avoid the
+  other balls. The last frame contains 37 balls.
+
+The beat grid in `mathsings/jingle.py` is arranged specifically for this
+recording and the settings in `shorts.JingleBells` in `mathsings.yml`.
+
 ## Note trackers
 
 | `tracker` | Use for |

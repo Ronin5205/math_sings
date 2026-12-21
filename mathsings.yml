@@ -56,6 +56,29 @@ defaults:
       pen: "#D8FFC8"
 
 shorts:
+  JingleBells:
+    audio: "Jingle Bells with Lyrics _ Christmas Songs HD _ Christmas Songs and Carols.mp4"
+    start: 67.884       # two beats before the final chorus
+    bpm: 104
+    clear_seconds: 0.68 # overlap at a quarter note near the end
+    impact_level: 0.145
+    voice_level: 0.34
+    cutoff_hz: 410
+    covered_gain: 0.66
+
+  Bounce:
+    # Run with .venv\Scripts\python mathsings/bounce.py
+    audio: "Yiruma_-_River_Flows_In_You_Skullee_Remix_(mp3.pm).mp3"
+    boost: 0.1156         # speed gained at impact, tapering toward speed_limit
+    speed_limit: 2040     # px/s at which the boost stops
+    impact_level: 0.21    # membrane knock volume, 0 for music only
+    final_count: 100      # only for --multiply
+    start: 44.31          # the drop lands on the first collision
+    clear_seconds: 0.60   # overlapping hits sustain the clear music
+    voice_level: 0.54     # layered bass, melody and drums
+    cutoff_hz: 410
+    covered_gain: 0.66
+
   RushE:
     audio: Rush E.mp3     # file in ./audio
     start: 4.5            # seconds into the track: just before the first note
