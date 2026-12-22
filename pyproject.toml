@@ -12,6 +12,7 @@ requires-python = ">=3.10"
 dependencies = ["manimgl"]
 
 [project.optional-dependencies]
+motion = ["av>=19.1", "numba", "pillow", "pyyaml", "scipy", "soundfile"]
 # Trained-model trackers (model gallery in the skill). Install torch first
 # (CPU build: --index-url https://download.pytorch.org/whl/cpu), then this,
 # then `pip install --no-deps basic-pitch` (its numpy pin can't build on 3.12).

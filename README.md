@@ -17,7 +17,8 @@ manim/              ManimGL clone (3b1b/manim), set up locally (not in the repo)
 audio/              soundtracks you supply (not in the repo)
 models/             piano transcription checkpoint (downloaded, not in the repo)
 renders/            output videos and caches (not in the repo)
-.claude/skills/math-sings/   the Claude Code skill: workflow and tuning
+.agent/skills/math-sings/    Math Sings skill with graph and motion workflows
+.claude/skills/math-sings/   matching Claude Code skill
 ```
 
 ## Setup
@@ -54,6 +55,66 @@ curl -L -o models/piano_note_F1_0.9677.pth "https://zenodo.org/record/4034264/fi
 .venv\Scripts\manimgl shorts/rush_e.py RushE -w -r 540x960 --fps 30   # quick preview
 .venv\Scripts\manimgl shorts/rush_e.py RushE -w                       # final, renders/RushE.mp4
 ```
+
+## Instrumental motion studies
+
+Three text-free vertical shorts use the same transcribed notes. By default they
+play 19.6 seconds of the local *Idea 10* piano cover from 59.6 seconds in.
+The stereo music has short fades at the edges and no added sound effects.
+
+| Style | What to watch |
+|---|---|
+| `rain` | Falling lights hit three vibrating strings. Gold is treble, pink is the middle register, and blue is bass. Higher notes within each register land farther right. Chords create simultaneous splashes. |
+| `pendulum` | A wave of 21 glass bobs swings continuously. Each note kicks the corresponding bob and lights its neighbors. High notes have shorter threads. |
+| `sand` | The bass changes the number of petals, the melody changes their spacing, and each attack sends a pulse through 30,500 grains. |
+
+Install the motion dependencies in the project environment. For uncached tracks
+also set up the selected note tracker as described above or under Note trackers.
+
+```
+.venv\Scripts\python -m pip install -e .[motion]
+.venv\Scripts\python -m mathsings.motion --preview
+.venv\Scripts\python -m mathsings.motion
+.venv\Scripts\python -m mathsings.motion --style rain --source NuvoleBianche --offset 3 --duration 15
+```
+
+The full run writes `renders/Idea10_Rain.mp4`, `Idea10_Pendulum.mp4` and
+`Idea10_Sand.mp4` at 1080 × 1920, 60 fps, plus `Idea10_Motion.mp4` with
+all three side by side. Preview shorts are 540 × 960, 30 fps and have the
+`_preview` suffix. Repeating a style for the same source replaces that output.
+
+Set the defaults under `motion` in `mathsings.yml`. Pick a source short with
+its own `audio` and `piano` or `basic_pitch` tracker. The offset is relative to
+the short's start. The renderer reuses the original transcription window and
+rounds strikes to video frames. Each excerpt maps its own pitch range to the
+available strings and bobs.
+
+The motion models are stylized. The pendulums use evenly spaced frequencies
+inspired by [Harvard's pendulum wave demonstration](https://www.youtube.com/watch?v=yVkdfJ9PkRQ).
+The sand moves toward quiet lines in a changing mathematical field inspired
+by [Chladni plates](https://sciencedemonstrations.fas.harvard.edu/presentations/chladni-plates).
+
+### Rain Harp variations
+
+These three styles share Rain Harp's pitch mapping and note timing. The same
+`motion` settings, source selection and preview options apply.
+
+| Style | What to watch |
+|---|---|
+| `pools` | Reflections meet the drops at impact. Each note sends three expanding ripples across its pool. |
+| `cascade` | Marbles bounce down glass steps. Each step reaches the marble on its note, with separate marbles for simultaneous pitches. |
+| `halo` | Treble falls onto the upper arc and bass rises into the lower arc. The middle register lands on a vibrating string across the diameter. |
+
+```
+.venv\Scripts\python -m mathsings.harps --preview
+.venv\Scripts\python -m mathsings.harps
+.venv\Scripts\python -m mathsings.harps --style pools --source NuvoleBianche --duration 15
+```
+
+The default full run writes `Idea10_Pools.mp4`, `Idea10_Cascade.mp4`,
+`Idea10_Halo.mp4` and the synchronized comparison `Idea10_Harps.mp4` in
+`renders/`. The original Rain Harp remains available with
+`python -m mathsings.motion --style rain`.
 
 ## Bounce
 
@@ -124,7 +185,12 @@ recording and the settings in `shorts.JingleBells` in `mathsings.yml`.
 
 For the model trackers: install torch (CPU index, above), then
 `pip install -e .[models]` and `pip install --no-deps basic-pitch`. Details and
-trade-offs: the model gallery in `.claude/skills/math-sings/SKILL.md`.
+trade-offs are in the [model gallery](.claude/skills/math-sings/references/graphs.md#model-gallery-choosing-a-tracker).
 
-The full workflow, tuning table and internals are in
-`.claude/skills/math-sings/SKILL.md`.
+The [Math Sings skill](.agent/skills/math-sings/SKILL.md) links to the
+[effects guide](.agent/skills/math-sings/references/effects.md) and the
+[pitch graph and tracker guide](.agent/skills/math-sings/references/graphs.md).
+Run `.venv\Scripts\python tools/package_skill.py` to rebuild
+`dist/math-sings.zip`. The archive includes a copy of the renderer kit
+and settings under `math-sings/scripts/kit/`. Supply the recording, dependencies
+and any model weights separately.

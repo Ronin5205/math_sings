@@ -11,7 +11,7 @@ defaults:
   # --- What to draw -----------------------------------------------------------
   voices: 3               # lines at once (one ball + color each); 1 = top note only,
                           #   and the view follows its ball at the dead center
-  tracker: spectral       # how notes are found (model gallery in .claude/skills/math-sings/SKILL.md):
+  tracker: spectral       # how notes are found (model gallery in .claude/skills/math-sings/references/graphs.md):
                           #   spectral      built-in, any music, approximate
                           #   spectral_slow built-in, tuned for slow sustained music
                           #   piano         exact notes, solo piano only (ByteDance model)
@@ -54,6 +54,13 @@ defaults:
       pen: "#FFC6F0"
     - line: ["#138A43", "#37B24D", "#C0FFA8", "#C0FFA8"]   # forest -> mint
       pen: "#D8FFC8"
+
+# python -m mathsings.motion reuses the source short's transcription.
+motion:
+  source: Idea10
+  offset: 0.0            # seconds relative to the short's start
+  duration: 19.6
+  seed: 17
 
 shorts:
   JingleBells:
