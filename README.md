@@ -1,5 +1,40 @@
 # Math Sings
 
+## Open the studio
+
+Open [MathSings.html](MathSings.html) directly in a modern desktop browser.
+This one file contains the viewer, a synthesized demo, local analysis, ten
+visual styles and four audio effects. No install, server or upload is needed.
+Drop an audio file onto the page or use **Open audio**. Choose a look and
+sound independently. **Bypass** compares against the source while playing.
+Use the waveform to seek, the clip controls to trim or change tape speed,
+and **Export** to save stereo WAV or record the canvas with sound.
+
+The browser uses approximate spectral note detection and optional aligned
+vocal audio. The Python renderers below provide model-based tracking, automatic
+vocal separation and offline encoding. Saved studio presets contain settings
+only. Keep the original audio. Browser recording runs in real time and its
+available format and frame rate depend on browser support and hardware.
+
+## Sound styles in Python
+
+The default soundtrack preserves the recording with short fades. The motion,
+harps and illusions commands accept `--sound`, `--mix` (0 to 1), `--bpm`
+and `--wav`. Each processed render has the effect in its filename.
+
+| Sound | Treatment |
+|---|---|
+| `dive` | Opens a filtered mono mix into wide stereo with alternating echoes driven by the tunnel depth. |
+| `shimmer` | Adds a diffuse octave-up tail to the melody or isolated voice. |
+| `slice` | Repeats short fragments every fourth beat. With a vocal stem, only the singer is chopped. |
+| `glass` | Adds tuned, stereo bell tones at the transcribed strikes. Available in motion and harps. |
+
+```powershell
+.venv\Scripts\python -m mathsings.motion --style rain --sound glass --mix .8 --wav
+.venv\Scripts\python -m mathsings.illusions --source JingleBells --vocals --style choir --sound slice --bpm 104
+.venv\Scripts\python -m mathsings.illusions --audio "audio/song.wav" --style iris --sound shimmer
+```
+
 Vertical shorts (1080x1920, 60 fps) where music draws itself on a black
 canvas. Each voice of the music (the tune on top, inner parts, the bass) gets a
 solid pen ball in the center column and its own color gradient. Each line is
@@ -115,6 +150,28 @@ The default full run writes `Idea10_Pools.mp4`, `Idea10_Cascade.mp4`,
 `Idea10_Halo.mp4` and the synchronized comparison `Idea10_Harps.mp4` in
 `renders/`. The original Rain Harp remains available with
 `python -m mathsings.motion --style rain`.
+
+## Optical illusions for vocals and instrumentals
+
+Three repeating patterns respond to the music without any bouncing objects.
+**Tunnel** twists nested squares into a continuous zoom. **Iris** uses two
+families of overlapping petals to make a moving aperture. **Choir** carries
+each sung phrase outward through mirrored contour lines.
+
+```powershell
+.venv\Scripts\python -m mathsings.illusions --source Idea10
+.venv\Scripts\python -m mathsings.illusions --source JingleBells --vocals
+.venv\Scripts\python -m mathsings.illusions --audio "audio/song.mp3" --vocals --style choir --preview
+```
+
+The default run makes three vertical clips and a synchronized comparison,
+each 10.4 seconds long. Add `--duration` and `--offset` in seconds to select
+another excerpt. These renderers analyze the soundtrack directly. Use the
+motion dependencies, plus PyTorch and Demucs for automatic vocal separation.
+An aligned, isolated vocal file can be supplied with `--voice-stem` instead.
+The exported soundtrack retains the original mix with short edge fades.
+See the [pattern guide](.agent/skills/math-sings/references/illusions.md)
+for setup, timing and output details.
 
 ## Bounce
 

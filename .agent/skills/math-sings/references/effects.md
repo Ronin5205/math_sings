@@ -56,6 +56,9 @@ Individual files end in `_Rain`, `_Pendulum`, `_Sand`, `_Pools`, `_Cascade`
 or `_Halo` before `.mp4`. Previews add `_preview` and use 540 × 960 at
 30 fps. Comparisons are 1620 × 960. Preserve an earlier cut under a different
 name before rendering another with the same source, style and preview mode.
+Sound effects add a suffix before the preview marker, for example
+`MyPiano_Rain_Glass_preview.mp4`. A new mix level with the same effect
+replaces the previous mix.
 
 ## Check and tune
 

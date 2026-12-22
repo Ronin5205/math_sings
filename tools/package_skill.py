@@ -5,9 +5,9 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = Path("skills/math-sings")
-DOCS = ("SKILL.md", "references/effects.md", "references/graphs.md")
+DOCS = ("SKILL.md", "references/effects.md", "references/graphs.md", "references/illusions.md")
 MODULES = ("__init__", "pitch", "transcribe", "contour", "chalk", "config",
-           "scene", "bounce", "light", "motion", "harps")
+           "scene", "bounce", "light", "motion", "harps", "illusions", "sound")
 
 
 def package():
@@ -20,7 +20,7 @@ def package():
         files[name] = source
 
     # Use a whitelist so local audio files, model weights and caches stay private.
-    kit = ["mathsings.yml", "custom_config.yml", "pyproject.toml"]
+    kit = ["MathSings.html", "mathsings.yml", "custom_config.yml", "pyproject.toml"]
     kit.extend(f"mathsings/{name}.py" for name in MODULES)
     for name in kit:
         files[f"scripts/kit/{name}"] = ROOT / name

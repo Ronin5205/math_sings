@@ -16,11 +16,12 @@ from PIL import Image
 from scipy.signal import resample_poly
 
 from mathsings.bounce import RATE, encode
+from mathsings import sound
 from mathsings.light import curve, develop, dot, stroke
 from mathsings.transcribe import basic_pitch_notes, piano_notes
 
 
-def score(source, offset, duration, fps):
+def score(source, offset, duration, fps, *, fade_edges=True):
     """Keep the configured analysis window (and cache key) even for a short excerpt."""
     path = Path("audio") / source["audio"]
     start, end = source.get("start", 0.), source.get("end")
@@ -34,9 +35,8 @@ def score(source, offset, duration, fps):
         pcm = f.read(round(duration*f.samplerate), dtype="float32", always_2d=True)
         audio = resample_poly(pcm.T, RATE, f.samplerate, axis=1)[:, :round(duration*RATE)]
     audio = np.repeat(audio, 2, axis=0) if len(audio) == 1 else audio[:2]
-    fade = min(audio.shape[1]//2, int(.48*RATE))
-    audio[:, :480] *= np.linspace(0, 1, 480)
-    audio[:, -fade:] *= np.sin(np.linspace(pi/2, 0, fade))**2
+    if fade_edges:
+        sound.fade(audio, .48)
     notes = track(path, start, end).copy()
     notes[:, :2] -= offset
     notes = notes[(notes[:, 0] >= 0) & (notes[:, 0] < duration)]
@@ -341,6 +341,7 @@ def main(styles=STYLES, collection="Motion", description=__doc__):
     parser.add_argument("--offset", type=float, default=opts["offset"])
     parser.add_argument("--duration", type=float, default=opts["duration"])
     parser.add_argument("--preview", action="store_true")
+    sound.options(parser, notes=True)
     args = parser.parse_args()
     source = config["shorts"].get(args.source, {})
     if source.get("tracker") not in ("piano", "basic_pitch") or "audio" not in source:
@@ -351,9 +352,18 @@ def main(styles=STYLES, collection="Motion", description=__doc__):
         size, fps = (540, 960), 30
     out = Path(house["directories"]["subdirs"]["output"])
     out.mkdir(exist_ok=True, parents=True)
-    notes, audio = score(source, args.offset, args.duration, fps)
+    notes, audio = score(source, args.offset, args.duration, fps, fade_edges=False)
+    positions = None
+    if args.sound == "glass":
+        positions = Registers(notes, size, opts["seed"]).x/1080
+    features = sound.Music(audio) if args.sound in ("dive", "shimmer", "slice") else None
+    audio, _ = sound.arrange(audio, args.sound, args.mix, features, notes=notes,
+                             positions=positions, bpm=args.bpm)
+    sound.fade(audio, .48)
     paths = []
-    suffix = "_preview" if args.preview else ""
+    suffix = sound.output_suffix(args)
+    if args.wav:
+        sound.write_wav(out / f"{args.source}_{collection}{suffix}.wav", audio)
     for key, style in styles.items():
         if args.style in (key, "all"):
             path = out / f"{args.source}_{style.__name__}{suffix}.mp4"
